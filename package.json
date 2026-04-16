@@ -1,0 +1,29 @@
+{
+  "name": "cryptool",
+  "version": "0.1.0",
+  "description": "A CLI and library for encryption, decryption, and hashing using Node.js built-in crypto. Supports AES-256-GCM encryption and SHA-256/512 hashing with zero native dependencies.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "cryptool": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "node --experimental-vm-modules node_modules/.bin/jest",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": ["crypto", "encryption", "decryption", "hashing", "aes", "sha", "cli"],
+  "author": "mehmoodahmadq",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0",
+    "jest": "^29.0.0",
+    "@types/jest": "^29.0.0",
+    "ts-jest": "^29.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
