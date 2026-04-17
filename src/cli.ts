@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { encryptToString, decryptFromString, hash, hmac } from './index.js';
+import { encryptToString, decryptFromString, hash, hmac, encryptFile, decryptFile } from './index.js';
 
 const [, , command, ...args] = process.argv;
 
@@ -10,6 +10,8 @@ cryptool - Encryption, decryption, and hashing CLI
 Usage:
   cryptool encrypt <text> <password>
   cryptool decrypt <token> <password>
+  cryptool encrypt-file <input> <output> <password>
+  cryptool decrypt-file <input> <output> <password>
   cryptool hash <text> [sha256|sha512]
   cryptool hmac <text> <secret> [sha256|sha512]
 `);
@@ -34,6 +36,26 @@ switch (command) {
       console.log(decryptFromString(token, password));
     } catch {
       exit('Decryption failed. Wrong password or corrupted token.');
+    }
+    break;
+  }
+  case 'encrypt-file': {
+    const [input, output, password] = args;
+    if (!input || !output || !password) exit('Usage: cryptool encrypt-file <input> <output> <password>');
+    try {
+      encryptFile(input, output, password);
+    } catch (err: any) {
+      exit(err.message ?? 'Encryption failed.');
+    }
+    break;
+  }
+  case 'decrypt-file': {
+    const [input, output, password] = args;
+    if (!input || !output || !password) exit('Usage: cryptool decrypt-file <input> <output> <password>');
+    try {
+      decryptFile(input, output, password);
+    } catch {
+      exit('Decryption failed. Wrong password or corrupted file.');
     }
     break;
   }

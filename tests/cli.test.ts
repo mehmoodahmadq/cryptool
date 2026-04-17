@@ -1,5 +1,7 @@
 import { execSync } from 'child_process';
 import path from 'path';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
 
 const CLI = path.resolve(__dirname, '../dist/cli.js');
 
@@ -80,10 +82,64 @@ describe('CLI - hmac', () => {
   });
 });
 
+describe('CLI - encrypt-file / decrypt-file', () => {
+  function tmpDir(): string {
+    return mkdtempSync(path.join(tmpdir(), 'cryptool-cli-'));
+  }
+
+  it('encrypts and decrypts a file back to original', () => {
+    const dir = tmpDir();
+    const inputPath = path.join(dir, 'input.txt');
+    const encPath = path.join(dir, 'input.enc');
+    const decPath = path.join(dir, 'output.txt');
+
+    writeFileSync(inputPath, 'cli file test');
+    run(`encrypt-file "${inputPath}" "${encPath}" "mypassword"`);
+    run(`decrypt-file "${encPath}" "${decPath}" "mypassword"`);
+
+    expect(readFileSync(decPath, 'utf8')).toBe('cli file test');
+    rmSync(dir, { recursive: true });
+  });
+
+  it('exits with error on wrong password', () => {
+    const dir = tmpDir();
+    const inputPath = path.join(dir, 'input.txt');
+    const encPath = path.join(dir, 'input.enc');
+
+    writeFileSync(inputPath, 'secret');
+    run(`encrypt-file "${inputPath}" "${encPath}" "correct"`);
+    const { code } = run(`decrypt-file "${encPath}" "${path.join(dir, 'out.txt')}" "wrong"`);
+
+    expect(code).not.toBe(0);
+    rmSync(dir, { recursive: true });
+  });
+
+  it('exits with error when encrypt-file args are missing', () => {
+    const { code } = run('encrypt-file "only-one"');
+    expect(code).not.toBe(0);
+  });
+
+  it('exits with error when decrypt-file args are missing', () => {
+    const { code } = run('decrypt-file "only-one"');
+    expect(code).not.toBe(0);
+  });
+
+  it('exits with error on non-existent input file', () => {
+    const { code } = run('encrypt-file "/nonexistent/file.txt" "/tmp/out.enc" "pass"');
+    expect(code).not.toBe(0);
+  });
+});
+
 describe('CLI - no command', () => {
   it('prints usage and exits 0', () => {
     const { stdout, code } = run('');
     expect(code).toBe(0);
     expect(stdout).toContain('cryptool');
+  });
+
+  it('usage includes encrypt-file and decrypt-file', () => {
+    const { stdout } = run('');
+    expect(stdout).toContain('encrypt-file');
+    expect(stdout).toContain('decrypt-file');
   });
 });
